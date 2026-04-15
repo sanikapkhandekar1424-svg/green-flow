@@ -1,0 +1,221 @@
+type ZoneView = 
+ record {
+   gardenId: GardenId;
+   id: ZoneId;
+   lastWateredAt: opt Timestamp;
+   moistureAlertThreshold: nat;
+   name: text;
+   plantType: text;
+   rootDepthCm: nat;
+   soilMoisturePct: nat;
+   soilType: SoilType;
+   status: ZoneStatus;
+   zoneType: ZoneType;
+ };
+type ZoneUsageSummary = 
+ record {
+   estimatedCost: float64;
+   monthYear: text;
+   totalLiters: float64;
+   zoneId: ZoneId;
+ };
+type ZoneType = 
+ variant {
+   container;
+   inGroundBed;
+   raisedBed;
+ };
+type ZoneStatus = 
+ variant {
+   idle;
+   skipped;
+   watering;
+ };
+type ZoneId = nat;
+type WeatherData = 
+ record {
+   fetchedAt: Timestamp;
+   humidityPct: float64;
+   location: text;
+   rainForecast24hMm: float64;
+   temperatureCelsius: float64;
+ };
+type WateringEventId = nat;
+type WateringEvent = 
+ record {
+   endedAt: opt Timestamp;
+   id: WateringEventId;
+   litersUsed: float64;
+   scheduleId: opt ScheduleId;
+   skippedDueToRain: bool;
+   startedAt: Timestamp;
+   zoneId: ZoneId;
+ };
+type UserProfileView = 
+ record {
+   costPer1000L: float64;
+   id: UserId;
+   location: text;
+   onboardingComplete: bool;
+   preferredGardenType: GardenType;
+ };
+type UserId = principal;
+type UpdateZoneInput = 
+ record {
+   moistureAlertThreshold: nat;
+   name: text;
+   plantType: text;
+   rootDepthCm: nat;
+   soilType: SoilType;
+   zoneType: ZoneType;
+ };
+type UpdateScheduleInput = 
+ record {
+   active: bool;
+   durationMinutes: nat;
+   frequency: Frequency;
+   name: text;
+   startTimeHour: nat;
+   startTimeMinute: nat;
+   weatherAwareSkip: bool;
+ };
+type Timestamp = int;
+type SoilType = 
+ variant {
+   chalky;
+   clay;
+   loamy;
+   peaty;
+   sandy;
+   silty;
+ };
+type ScheduleView = 
+ record {
+   active: bool;
+   durationMinutes: nat;
+   frequency: Frequency;
+   id: ScheduleId;
+   name: text;
+   startTimeHour: nat;
+   startTimeMinute: nat;
+   weatherAwareSkip: bool;
+   zoneId: ZoneId;
+ };
+type ScheduleId = nat;
+type GardenView = 
+ record {
+   id: GardenId;
+   location: text;
+   name: text;
+   ownerId: UserId;
+ };
+type GardenType = 
+ variant {
+   backyard;
+   balcony;
+   communityPlot;
+   indoor;
+   other: text;
+   rooftop;
+ };
+type GardenId = nat;
+type Frequency = 
+ variant {
+   customDays: vec nat;
+   daily;
+   everyNDays: nat;
+   weekly;
+ };
+type CreateZoneInput = 
+ record {
+   gardenId: GardenId;
+   moistureAlertThreshold: nat;
+   name: text;
+   plantType: text;
+   rootDepthCm: nat;
+   soilType: SoilType;
+   zoneType: ZoneType;
+ };
+type CreateScheduleInput = 
+ record {
+   durationMinutes: nat;
+   frequency: Frequency;
+   name: text;
+   startTimeHour: nat;
+   startTimeMinute: nat;
+   weatherAwareSkip: bool;
+   zoneId: ZoneId;
+ };
+type CreateGardenInput = 
+ record {
+   location: text;
+   name: text;
+ };
+type AlertView = 
+ record {
+   createdAt: Timestamp;
+   id: AlertId;
+   kind: AlertKind;
+   read: bool;
+   userId: UserId;
+ };
+type AlertKind = 
+ variant {
+   lowMoisture: record {
+                  currentPct: nat;
+                  zoneId: ZoneId;
+                };
+   notWateredInDays: record {
+                       daysSince: nat;
+                       zoneId: ZoneId;
+                     };
+   rainSkip: record {
+               scheduleId: ScheduleId;
+               zoneId: ZoneId;
+             };
+ };
+type AlertId = nat;
+service : {
+  checkAlerts: () -> ();
+  completeOnboarding: () -> ();
+  createGarden: (input: CreateGardenInput) -> (GardenView);
+  createSchedule: (input: CreateScheduleInput) -> (ScheduleView);
+  createZone: (input: CreateZoneInput) -> (ZoneView);
+  deleteGarden: (gardenId: GardenId) -> ();
+  deleteSchedule: (scheduleId: ScheduleId) -> ();
+  deleteZone: (zoneId: ZoneId) -> ();
+  getGarden: (gardenId: GardenId) -> (opt GardenView) query;
+  getGardenOverview: (gardenId: GardenId) ->
+   (opt record {
+          GardenView;
+          vec ZoneView;
+        }) query;
+  getMyProfile: () -> (opt UserProfileView);
+  getSchedule: (scheduleId: ScheduleId) -> (opt ScheduleView) query;
+  getWeather: (location: text) -> (opt WeatherData) query;
+  getZone: (zoneId: ZoneId) -> (opt ZoneView) query;
+  getZoneHistory: (zoneId: ZoneId) -> (vec WateringEvent) query;
+  getZoneUsageSummary: (zoneId: ZoneId, monthYear: text, costPer1000L:
+   float64) -> (ZoneUsageSummary) query;
+  getZoneWithSchedules: (zoneId: ZoneId) ->
+   (opt record {
+          ZoneView;
+          vec ScheduleView;
+        }) query;
+  listAlerts: () -> (vec AlertView) query;
+  listGardens: () -> (vec GardenView) query;
+  listSchedules: (zoneId: ZoneId) -> (vec ScheduleView) query;
+  listZones: (gardenId: GardenId) -> (vec ZoneView) query;
+  markAlertRead: (alertId: AlertId) -> ();
+  saveProfile: (location: text, preferredGardenType: GardenType,
+   costPer1000L: float64) -> ();
+  skipScheduledWatering: (zoneId: ZoneId, scheduleId: ScheduleId) -> ();
+  startManualWatering: (zoneId: ZoneId) -> (WateringEvent);
+  stopWatering: (eventId: WateringEventId, litersUsed: float64) -> ();
+  updateSchedule: (scheduleId: ScheduleId, input: UpdateScheduleInput) ->
+   (opt ScheduleView);
+  updateSoilMoisture: (zoneId: ZoneId, moisturePct: nat) -> ();
+  updateWeatherData: (location: text, temperatureCelsius: float64,
+   humidityPct: float64, rainForecast24hMm: float64) -> ();
+  updateZone: (zoneId: ZoneId, input: UpdateZoneInput) -> (opt ZoneView);
+}

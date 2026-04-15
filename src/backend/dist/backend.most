@@ -1,0 +1,135 @@
+// Version: 1.0.0
+type AlertId__758494499 = Nat;
+type AlertKind__551987749 =
+  {
+    #lowMoisture : {currentPct : Nat; zoneId : ZoneId__708458098};
+    #notWateredInDays : {daysSince : Nat; zoneId : ZoneId__708458098};
+    #rainSkip :
+      {scheduleId : ScheduleId__346114795; zoneId : ZoneId__708458098}
+  };
+type Alert__83147453 =
+  {
+    createdAt : Timestamp__301639476;
+    id : AlertId__758494499;
+    kind : AlertKind__551987749;
+    var read : Bool;
+    userId : UserId__158757552
+  };
+type Frequency__303743676 =
+  {#customDays : [Nat]; #daily; #everyNDays : Nat; #weekly};
+type GardenId__236859787 = Nat;
+type GardenType__886771778 =
+  {#backyard; #balcony; #communityPlot; #indoor; #other : Text; #rooftop};
+type Garden__469190719 =
+  {
+    id : GardenId__236859787;
+    var location : Text;
+    var name : Text;
+    ownerId : UserId__158757552
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type ScheduleId__346114795 = Nat;
+type Schedule__980355502 =
+  {
+    var active : Bool;
+    var durationMinutes : Nat;
+    var frequency : Frequency__303743676;
+    id : ScheduleId__346114795;
+    var name : Text;
+    var startTimeHour : Nat;
+    var startTimeMinute : Nat;
+    var weatherAwareSkip : Bool;
+    zoneId : ZoneId__708458098
+  };
+type SoilType__121986609 = {#chalky; #clay; #loamy; #peaty; #sandy; #silty};
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserProfile__1009003526 =
+  {
+    var costPer1000L : Float;
+    id : UserId__158757552;
+    var location : Text;
+    var onboardingComplete : Bool;
+    var preferredGardenType : GardenType__886771778
+  };
+type WateringEventId__925753374 = Nat;
+type WateringEvent__58962616 =
+  {
+    endedAt : ?Timestamp__301639476;
+    id : WateringEventId__925753374;
+    litersUsed : Float;
+    scheduleId : ?ScheduleId__346114795;
+    skippedDueToRain : Bool;
+    startedAt : Timestamp__301639476;
+    zoneId : ZoneId__708458098
+  };
+type WeatherData__274386924 =
+  {
+    fetchedAt : Timestamp__301639476;
+    humidityPct : Float;
+    location : Text;
+    rainForecast24hMm : Float;
+    temperatureCelsius : Float
+  };
+type ZoneId__708458098 = Nat;
+type ZoneStatus__794427472 = {#idle; #skipped; #watering};
+type ZoneType__449435991 = {#container; #inGroundBed; #raisedBed};
+type Zone__213905635 =
+  {
+    gardenId : GardenId__236859787;
+    id : ZoneId__708458098;
+    var lastWateredAt : ?Timestamp__301639476;
+    var moistureAlertThreshold : Nat;
+    var name : Text;
+    var plantType : Text;
+    var rootDepthCm : Nat;
+    var soilMoisturePct : Nat;
+    var soilType : SoilType__121986609;
+    var status : ZoneStatus__794427472;
+    var zoneType : ZoneType__449435991
+  };
+actor {
+  stable alerts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Alert__83147453]];
+      var elementIndex : Nat__490723111
+    };
+  stable gardens :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Garden__469190719]];
+      var elementIndex : Nat__490723111
+    };
+  stable profiles :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?UserProfile__1009003526]];
+      var elementIndex : Nat__490723111
+    };
+  stable schedules :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Schedule__980355502]];
+      var elementIndex : Nat__490723111
+    };
+  stable wateringEvents :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?WateringEvent__58962616]];
+      var elementIndex : Nat__490723111
+    };
+  stable weatherData :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?WeatherData__274386924]];
+      var elementIndex : Nat__490723111
+    };
+  stable zones :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Zone__213905635]];
+      var elementIndex : Nat__490723111
+    }
+};

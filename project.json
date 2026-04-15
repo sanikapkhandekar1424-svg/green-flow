@@ -1,0 +1,20 @@
+{
+  "overview": "Green Flow is a smart irrigation management app for urban gardeners. Set up gardens and watering zones, create weather-aware schedules, monitor live soil moisture on a dashboard, track water usage and costs, and get alerts when plants need attention.",
+  "features": [
+    "Garden and zone setup (beds, containers, raised beds)",
+    "Weather-aware watering schedules with rain auto-skip",
+    "Live dashboard with soil moisture, last watered, and next schedule",
+    "Water usage tracking with cost estimates and 30-day charts",
+    "Manual on/off controls per zone",
+    "In-app alerts for low moisture and missed waterings"
+  ],
+  "category": "productivity",
+  "tags": [
+    "irrigation",
+    "smart-garden",
+    "urban-farming",
+    "water-management",
+    "iot"
+  ],
+  "last_updated": "2026-04-15T14:15:05.110Z"
+}
